@@ -1,0 +1,14 @@
+{
+  "wall_area": {
+    "unit_hours_per_m2": 0.5,
+    "unit": "hours/m2"
+  },
+  "pillar": {
+    "unit_hours_per_unit": 2.0,
+    "unit": "hours/unit"
+  },
+  "opening": {
+    "unit_hours_per_m": 0.3,
+    "unit": "hours/m"
+  }
+}

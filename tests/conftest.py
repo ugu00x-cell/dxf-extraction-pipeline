@@ -30,3 +30,8 @@ def properties_to_json():
 @pytest.fixture(scope="session")
 def quantity_calc():
     return load_module("03_dxf_quantity_calc.py")
+
+
+@pytest.fixture(scope="session")
+def labor_estimation():
+    return load_module("04_labor_estimation.py")
