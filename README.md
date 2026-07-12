@@ -1,33 +1,30 @@
 # DXF Extraction Pipeline
 
-A small pipeline for extracting, structuring, and quantifying geometric data
-from DXF (AutoCAD Drawing Exchange Format) files using [ezdxf](https://ezdxf.readthedocs.io/).
+[ezdxf](https://ezdxf.readthedocs.io/) を使用して、DXF（AutoCAD図面交換フォーマット）ファイルから
+図形データを抽出・構造化・数量計算するための小さなパイプラインです。
 
-This project is an early-stage prototype for **automated quantity takeoff
-(construction estimation) from CAD drawings**: reading raw DXF entities,
-turning them into structured JSON, and applying simple rule-based
-calculations (wall area, pillar count, opening perimeter) as a first step
-toward automating manual quantity-surveying work.
+本プロジェクトは、**CAD図面からの積算（数量拾い）自動化**に向けた初期プロトタイプです。
+DXFの生の図形データを読み込み、構造化されたJSONに変換したうえで、シンプルなルールベースの
+計算（壁面積・柱の本数・開口部の周長）を行い、手作業の積算業務を自動化する第一歩としています。
 
-## Scripts
+## スクリプト構成
 
-| Script | Role |
+| スクリプト | 役割 |
 |---|---|
-| `scripts/01_dxf_basic_extraction.py` | Extracts LINE, CIRCLE, LWPOLYLINE, TEXT, and ARC entities with their basic attributes (layer, coordinates, length, area), prints a summary by type/layer, and saves the full result as JSON. |
-| `scripts/02_dxf_properties_to_json.py` | Structures the DXF's layer definitions (color, linetype) and aggregate statistics (entity counts, total line length, total area) into a single JSON file. |
-| `scripts/03_dxf_quantity_calc.py` | Applies rule-based quantity calculations that simulate construction estimation: wall area (wall-layer line length x height), pillar count/cross-section area (circle-layer entities), and opening perimeter (polyline-layer entities). Each result includes a human-readable calculation note. |
+| `scripts/01_dxf_basic_extraction.py` | LINE・CIRCLE・LWPOLYLINE・TEXT・ARCの各図形を基本属性（レイヤー・座標・長さ・面積）付きで抽出し、種類別・レイヤー別のサマリーを表示したうえで、全結果をJSONとして保存します。 |
+| `scripts/02_dxf_properties_to_json.py` | DXFのレイヤー定義（色・線種）と、統計情報（エンティティ数・総延長・総面積）を1つのJSONファイルに構造化します。 |
+| `scripts/03_dxf_quantity_calc.py` | 積算業務を模したルールベースの数量計算を行います：壁面積（壁レイヤーの線の総延長 × 高さ）、柱の本数・断面積合計（円レイヤーのエンティティ）、開口部の周長合計（ポリラインレイヤーのエンティティ）。各結果には、計算根拠を示す説明文も含まれます。 |
 
-## Setup
+## セットアップ
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Usage
+## 実行方法
 
-Each script can be run standalone. By default they read
-`sample_data/sample.dxf`; pass a path as the first argument to use a
-different file.
+各スクリプトは単独で実行可能です。デフォルトでは `sample_data/sample.dxf` を読み込みますが、
+第1引数にパスを指定すれば任意のファイルを対象にできます。
 
 ```bash
 python scripts/01_dxf_basic_extraction.py [path/to/file.dxf]
@@ -35,16 +32,15 @@ python scripts/02_dxf_properties_to_json.py [path/to/file.dxf]
 python scripts/03_dxf_quantity_calc.py [path/to/file.dxf]
 ```
 
-Each run prints a summary to the console/log and writes its result under
-`output/`:
+各スクリプトはコンソール/ログにサマリーを出力し、結果を `output/` 配下に保存します。
 
 - `output/extracted_entities.json`
 - `output/dxf_properties.json`
 - `output/calculated_quantities.json`
 
-## Output format
+## 出力フォーマット
 
-**`extracted_entities.json`** (from script 01) groups entities by type:
+**`extracted_entities.json`**（01番の出力）は、図形を種類別にグルーピングします。
 
 ```json
 {
@@ -57,7 +53,7 @@ Each run prints a summary to the console/log and writes its result under
 }
 ```
 
-**`dxf_properties.json`** (from script 02) reports layers and statistics:
+**`dxf_properties.json`**（02番の出力）は、レイヤー情報と統計情報をまとめます。
 
 ```json
 {
@@ -74,8 +70,7 @@ Each run prints a summary to the console/log and writes its result under
 }
 ```
 
-**`calculated_quantities.json`** (from script 03) reports rule-based
-quantities with the calculation formula behind each number:
+**`calculated_quantities.json`**（03番の出力）は、ルールベースの数量とその計算式を出力します。
 
 ```json
 {
@@ -88,42 +83,38 @@ quantities with the calculation formula behind each number:
 }
 ```
 
-## Sample data
+## サンプルデータ
 
-`sample_data/sample.dxf` is a small synthetic floor-plan-style drawing
-generated with ezdxf, containing:
+`sample_data/sample.dxf` は、ezdxfで生成した小さな間取り風の図面で、以下を含みます。
 
-- `Wall` layer: LINE entities forming a room perimeter and a partition
-- `Pillar` layer: CIRCLE entities representing structural columns
-- `Opening` layer: closed LWPOLYLINE entities representing a door and a window
-- `Annotation` layer: TEXT room labels
-- `Detail` layer: an ARC (e.g. a door-swing indicator)
+- `Wall` レイヤー：部屋の外周と間仕切りを表すLINEエンティティ
+- `Pillar` レイヤー：構造柱を表すCIRCLEエンティティ
+- `Opening` レイヤー：ドアと窓を表す閉じたLWPOLYLINEエンティティ
+- `Annotation` レイヤー：部屋名のTEXTラベル
+- `Detail` レイヤー：ARC（ドアの開閉軌跡など）
 
-It is self-contained and requires no external download.
+外部ダウンロードに依存せず、単体で完結しています。
 
-## Tests
+## テスト
 
 ```bash
 python -m pytest tests/ -v
 ```
 
-Tests cover the core extraction and calculation functions in each script
-with normal, boundary, and error cases, using in-memory DXF documents built
-with ezdxf (no dependency on the sample file).
+各スクリプトの主要な抽出・計算関数について、正常系・境界値・異常系のテストを実施しています。
+ezdxfで作成したインメモリのDXFドキュメントを使用しており、サンプルファイルには依存していません。
 
-## Tech stack
+## 技術スタック
 
 - Python 3.11
-- [ezdxf](https://ezdxf.readthedocs.io/) — DXF parsing and generation
-- pytest — testing
+- [ezdxf](https://ezdxf.readthedocs.io/) — DXFの解析・生成
+- pytest — テスト
 
-## Roadmap / possible extensions
+## 今後の拡張案
 
-- Feed extracted entity/layer JSON into an LLM or VLM alongside the
-  rendered drawing to classify ambiguous layers and infer missing
-  attributes (e.g. wall thickness, material) from context.
-- Expand the rule engine in script 03 into a configurable rule set
-  (YAML/JSON) instead of hard-coded layer names, so estimation rules can
-  be adapted per client/drawing convention without code changes.
-- Add PDF-based floor plans (raster/vector) as an alternative input path,
-  using computer vision to detect entities where DXF is not available.
+- 抽出したエンティティ/レイヤーのJSONを、図面画像と合わせてLLM/VLMに渡し、曖昧なレイヤーの分類や
+  不足属性（壁厚・材質など）を文脈から推定させる。
+- 03番のルールエンジンを、レイヤー名の決め打ちではなく設定ファイル（YAML/JSON）化し、
+  現場・図面の慣習ごとにコード変更なしで積算ルールを調整可能にする。
+- DXFが存在しない場合の代替入力として、PDF図面（ラスタ/ベクタ）に対応し、
+  コンピュータビジョンでエンティティを検出する。
